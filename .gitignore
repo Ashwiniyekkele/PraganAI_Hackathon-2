@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+outputs/*
+!outputs/.gitkeep
+models/*.pt
+models/*.pte
+models/*.ptd
+.streamlit/secrets.toml
