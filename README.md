@@ -1,42 +1,55 @@
-# Edge Traffic Detector
+# Edge AI Object Detection & Counting (ExecuTorch + Streamlit)
 
-A Raspberry Pi and ExecuTorch proof of concept for detecting and counting:
+Hackathon PS2: AI for Safer Communities.
+Pretrained YOLO11n (COCO) -> ExecuTorch `.pte` (XNNPACK) -> counts per frame,
+annotated images, average inference time and throughput.
 
-- Car
-- Bike
-- Bus
-- Truck
-- Traffic signal
+## Repo layout
+```
+app.py
+requirements.txt
+.gitignore
+models/yolo11n_320.pte      <- you add this (exported in Colab)
+```
 
-The Streamlit application accepts 10-20 sample images or one short video,
-draws named bounding boxes, reports category counts, saves sample outputs,
-and measures inference latency and approximate throughput.
+## 1. Export the model (Colab, once)
+```python
+!pip install -q ultralytics executorch
+from ultralytics import YOLO
+YOLO("yolo11n.pt").export(format="executorch", imgsz=320)
+!find . -name "*.pte"
+```
+Download the `.pte`, rename it `yolo11n_320.pte`, put it in `models/`.
 
-## Societal use
-
-Local traffic counting can help communities study congestion, road use,
-junction safety and public infrastructure without continuously sending
-video to cloud servers. Only anonymous category counts need to be retained.
-
-## Hardware
-
-- Raspberry Pi 4 or Raspberry Pi 5
-- 64-bit Raspberry Pi OS
-- At least 4 GB RAM recommended
-- Active cooling recommended for repeated inference
-
-## Raspberry Pi installation
-
+## 2. Run locally (laptop or Raspberry Pi 64-bit OS)
 ```bash
-sudo apt update
-sudo apt install -y python3-venv python3-pip ffmpeg libgl1 libglib2.0-0
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+Open the URL shown (http://localhost:8501). On a Pi, run the same commands:
+the app then reports the Pi as the device and the timings are real Pi timings.
 
-git clone https://github.com/YOUR_USERNAME/edge-traffic-detector.git
-cd edge-traffic-detector
+## 3. Push to GitHub
+```bash
+git init
+git add .
+git commit -m "Edge AI counter with ExecuTorch and Streamlit"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/edge-ai-counter.git
+git push -u origin main
+```
+(The `.pte` is ~10 MB, fine for normal GitHub. No LFS needed.)
 
-python3 -m venv .venv
-source .venv/bin/activate
+## 4. Deploy on Streamlit Community Cloud
+1. Go to https://share.streamlit.io and sign in with GitHub.
+2. Click **Create app** -> choose your repo, branch `main`, main file `app.py`.
+3. Open **Advanced settings** and choose **Python 3.11** (ExecuTorch wheels support 3.10-3.12).
+4. Deploy and wait for the build (several minutes).
 
-python -m pip install --upgrade pip
+## Important honesty note
+Streamlit Cloud is an x86 cloud machine, NOT a Raspberry Pi. Timings shown there are
+not Pi timings. For the "on Raspberry Pi" requirement, run `streamlit run app.py` on the Pi
+and use those numbers. State clearly in your submission which device produced which numbers.
 pip install -r requirements.txt
 pip install executorch
